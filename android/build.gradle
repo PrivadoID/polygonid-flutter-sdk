@@ -27,12 +27,11 @@ rootProject.allprojects {
 
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
-apply plugin: 'maven-publish'
 // apply plugin: 'signing'
 
 android {
     compileSdkVersion 34
-    ndkVersion "26.3.11579264"
+    ndkVersion "28.2.13676358"
 
     namespace "io.iden3.polygonid_flutter_sdk"
 
@@ -96,63 +95,4 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.a'])
     implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
     implementation 'androidx.annotation:annotation:1.6.0'
-}
-
-// Maven
-publishing {
-    publications {
-        sdkDebug(MavenPublication) {
-            groupId = 'io.github.0xpolygonid.polygonid_flutter_sdk'
-            artifactId = 'polygonid_flutter_sdk_debug'
-            version = version
-
-            pom {
-                name = 'PolygonID Flutter SDK'
-                description = 'The Flutter SDK for PolygonID.'
-                url = 'https://polygon.technology/polygon-id'
-
-                licenses {
-                    license {
-                        name = 'Apache License 2.0'
-                        url = 'http://www.apache.org/licenses/'
-                    }
-                    license {
-                        name = 'MIT License'
-                        url = 'https://mit-license.org/'
-                    }
-                }
-
-                developers {
-                    developer {
-                        name = 'Flavien Norindr'
-                        email = 'id@polygon.technology'
-                        organization = 'Polygon'
-                        organizationUrl = 'https://polygon.technology'
-                    }
-                    developer {
-                        name = 'Emanuel Muroni'
-                        email = 'id@polygon.technology'
-                        organization = 'Polygon'
-                        organizationUrl = 'https://polygon.technology'
-                    }
-                    developer {
-                        name = 'Raùl Jareño'
-                        email = 'id@polygon.technology'
-                        organization = 'Polygon'
-                        organizationUrl = 'https://polygon.technology'
-                    }
-                }
-
-                scm {
-                    connection = 'scm:git@github.com:0xPolygonID/polygonid-flutter-sdk.git'
-                    developerConnection = 'scm:git@github.com:0xPolygonID/polygonid-flutter-sdk.git'
-                    url = 'https://github.com/0xPolygonID/polygonid-flutter-sdk'
-                }
-            }
-
-            afterEvaluate {
-                from components.debug
-            }
-        }
-    }
 }
