@@ -13,6 +13,7 @@ import 'package:polygonid_flutter_sdk/identity/domain/repositories/smt_repositor
 import 'package:polygonid_flutter_sdk/identity/domain/use_cases/get_latest_state_use_case.dart';
 import 'package:polygonid_flutter_sdk/identity/domain/use_cases/identity/get_identity_use_case.dart';
 import 'package:polygonid_flutter_sdk/identity/domain/use_cases/identity/sign_message_use_case.dart';
+import 'package:polygonid_flutter_sdk/proof/data/dtos/gist_mtproof_entity.dart';
 import 'package:polygonid_flutter_sdk/proof/domain/use_cases/get_gist_mtproof_use_case.dart';
 
 import '../../../common/common_mocks.dart';
@@ -195,6 +196,49 @@ void main() {
           gistProof: captureAnyNamed('gistProof'),
           circuitId: anyNamed('circuitId'),
           treeState: captureAnyNamed('treeState')));
+    },
+  );
+
+  test(
+    'Given a param with a gist proof, when I call execute, then that proof '
+    'is used and none is fetched',
+    () async {
+      final supplied = GistMTProofEntity(
+        root: CommonMocks.challenge,
+        proof: ProofMocks.mtProof,
+      );
+      final withGist = GetAuthInputsParam(
+        challenge: param.challenge,
+        genesisDid: param.genesisDid,
+        profileNonce: param.profileNonce,
+        privateKey: param.privateKey,
+        encryptionKey: param.encryptionKey,
+        circuitId: param.circuitId,
+        gistProof: supplied,
+      );
+      clearInteractions(getGistProofUseCase);
+
+      expect(await useCase.execute(param: withGist),
+          CommonMocks.generateInputsResponse);
+
+      verifyNever(getGistProofUseCase.execute(param: anyNamed('param')));
+      final captured = verify(
+        iden3commRepository.getAuthInputs(
+          genesisDid: anyNamed('genesisDid'),
+          profileNonce: anyNamed('profileNonce'),
+          challenge: anyNamed('challenge'),
+          authClaim: anyNamed('authClaim'),
+          identity: anyNamed('identity'),
+          signature: anyNamed('signature'),
+          incProof: anyNamed('incProof'),
+          nonRevProof: anyNamed('nonRevProof'),
+          gistProof: captureAnyNamed('gistProof'),
+          treeState: anyNamed('treeState'),
+          circuitId: anyNamed('circuitId'),
+          config: anyNamed('config'),
+        ),
+      ).captured;
+      expect(captured.last, same(supplied));
     },
   );
 }

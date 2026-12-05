@@ -10,6 +10,7 @@ import 'package:polygonid_flutter_sdk/iden3comm/domain/use_cases/get_jwz_use_cas
 import 'package:polygonid_flutter_sdk/identity/data/dtos/circuit_type.dart';
 
 import '../../../common/common_mocks.dart';
+import '../../../common/proof_mocks.dart';
 import '../../../common/iden3comm_mocks.dart';
 import 'get_auth_token_use_case_test.mocks.dart';
 
@@ -103,6 +104,33 @@ void main() {
       expect(captureAuthProof.requestId, 0);
       expect(captureAuthProof.circuitId, CircuitId.authV2.id);
       expect(captureAuthProof.challenge, CommonMocks.challenge);
+      expect(captureAuthProof.gistProof, isNull);
+    },
+  );
+
+  test(
+    "Given a GetAuthTokenParam with a gist proof, when I call execute, then "
+    "I expect it to reach GenerateAuthProofUseCase",
+    () async {
+      final withGist = GetAuthTokenParam(
+        genesisDid: param.genesisDid,
+        profileNonce: param.profileNonce,
+        privateKey: param.privateKey,
+        message: param.message,
+        circuitId: CircuitId.authV3_8_32,
+        gistProof: ProofMocks.gistMTProof,
+      );
+
+      expect(
+        await useCase.execute(param: withGist),
+        Iden3commMocks.encodedJWZ,
+      );
+
+      final captured = verify(
+        generateAuthProofUseCase.execute(param: captureAnyNamed('param')),
+      ).captured.first as GenerateAuthProofParam;
+      expect(captured.gistProof, same(ProofMocks.gistMTProof));
+      expect(captured.circuitId, CircuitId.authV3_8_32.id);
     },
   );
 

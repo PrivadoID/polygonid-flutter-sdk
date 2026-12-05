@@ -6,6 +6,7 @@ import 'package:polygonid_flutter_sdk/common/infrastructure/stacktrace_stream_ma
 import 'package:polygonid_flutter_sdk/iden3comm/domain/entities/proof/response/iden3comm_proof_entity.dart';
 import 'package:polygonid_flutter_sdk/iden3comm/domain/use_cases/get_auth_inputs_use_case.dart';
 import 'package:polygonid_flutter_sdk/identity/data/dtos/circuit_type.dart';
+import 'package:polygonid_flutter_sdk/proof/data/dtos/gist_mtproof_entity.dart';
 import 'package:polygonid_flutter_sdk/proof/domain/repositories/proof_repository.dart';
 
 const _tag = "GenerateAuthProofUseCase";
@@ -18,6 +19,9 @@ class GenerateAuthProofParam {
   final String circuitId;
   final String challenge;
 
+  /// The GIST proof to use, or null to fetch it (see [GetAuthInputsParam]).
+  final GistMTProofEntity? gistProof;
+
   GenerateAuthProofParam({
     required this.genesisDid,
     required this.privateKey,
@@ -25,6 +29,7 @@ class GenerateAuthProofParam {
     this.requestId = 0,
     required this.circuitId,
     required this.challenge,
+    this.gistProof,
   });
 }
 
@@ -56,6 +61,7 @@ class GenerateAuthProofUseCase
           privateKey: param.privateKey,
           encryptionKey: param.privateKey,
           circuitId: CircuitId.fromId(param.circuitId),
+          gistProof: param.gistProof,
         ),
       );
 

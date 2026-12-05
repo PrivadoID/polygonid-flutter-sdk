@@ -5,6 +5,7 @@ import 'package:polygonid_flutter_sdk/iden3comm/domain/use_cases/generate_auth_p
 import 'package:polygonid_flutter_sdk/iden3comm/domain/use_cases/get_auth_challenge_use_case.dart';
 import 'package:polygonid_flutter_sdk/iden3comm/domain/use_cases/get_jwz_use_case.dart';
 import 'package:polygonid_flutter_sdk/identity/data/dtos/circuit_type.dart';
+import 'package:polygonid_flutter_sdk/proof/data/dtos/gist_mtproof_entity.dart';
 
 import '../../../common/domain/domain_logger.dart';
 import '../../../common/domain/use_case.dart';
@@ -18,12 +19,16 @@ class GetAuthTokenParam {
   final String message;
   final CircuitId circuitId;
 
+  /// The GIST proof to use, or null to fetch it (see [GetAuthInputsParam]).
+  final GistMTProofEntity? gistProof;
+
   GetAuthTokenParam({
     required this.genesisDid,
     required this.profileNonce,
     required this.privateKey,
     required this.message,
     this.circuitId = CircuitId.authV2,
+    this.gistProof,
   });
 }
 
@@ -63,6 +68,7 @@ class GetAuthTokenUseCase extends FutureUseCase<GetAuthTokenParam, String> {
           requestId: 0,
           circuitId: param.circuitId.id,
           challenge: authChallenge,
+          gistProof: param.gistProof,
         ),
       );
 

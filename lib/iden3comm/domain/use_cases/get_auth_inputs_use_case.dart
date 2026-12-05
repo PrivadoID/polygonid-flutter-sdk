@@ -30,6 +30,10 @@ class GetAuthInputsParam {
   final String encryptionKey;
   final CircuitId circuitId;
 
+  /// The GIST proof to use. When null, it is fetched from the State
+  /// contract of the identity's chain.
+  final GistMTProofEntity? gistProof;
+
   GetAuthInputsParam({
     required this.challenge,
     required this.genesisDid,
@@ -37,6 +41,7 @@ class GetAuthInputsParam {
     required this.privateKey,
     required this.encryptionKey,
     required this.circuitId,
+    this.gistProof,
   });
 }
 
@@ -127,7 +132,7 @@ class GetAuthInputsUseCase
       _stacktraceManager.addTrace(
           "[GetAuthInputsUseCase][MainFlow] Tree state: ${jsonEncode(treeState)}");
 
-      GistMTProofEntity gistProof =
+      GistMTProofEntity gistProof = param.gistProof ??
           await _getGistMTProofUseCase.execute(param: param.genesisDid);
       _stacktraceManager.addTrace(
           "[GetAuthInputsUseCase][MainFlow] Gist proof: ${jsonEncode(gistProof.toJson())}");

@@ -124,6 +124,34 @@ void main() {
       expect(captured.privateKey, CommonMocks.privateKey);
       expect(captured.encryptionKey, CommonMocks.privateKey);
       expect(captured.circuitId.id, "authV3-8-32");
+      expect(captured.gistProof, isNull);
+    },
+  );
+
+  test(
+    "given a param with a gist proof, "
+    "when call execute, "
+    "then expect GetAuthInputsUseCase to receive that proof",
+    () async {
+      // Given
+      setupHappyPath();
+      final withGist = GenerateAuthProofParam(
+        genesisDid: param.genesisDid,
+        privateKey: param.privateKey,
+        profileNonce: param.profileNonce,
+        circuitId: param.circuitId,
+        challenge: param.challenge,
+        gistProof: ProofMocks.gistMTProof,
+      );
+
+      // When
+      await useCase.execute(param: withGist);
+
+      // Then
+      final captured = verify(
+        getAuthInputsUseCase.execute(param: captureAnyNamed('param')),
+      ).captured.single as GetAuthInputsParam;
+      expect(captured.gistProof, same(ProofMocks.gistMTProof));
     },
   );
 

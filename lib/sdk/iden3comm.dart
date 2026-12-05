@@ -56,6 +56,7 @@ import 'package:polygonid_flutter_sdk/iden3comm/domain/use_cases/interaction/upd
 import 'package:polygonid_flutter_sdk/identity/data/dtos/circuit_type.dart';
 import 'package:polygonid_flutter_sdk/identity/domain/entities/identity_entity.dart';
 import 'package:polygonid_flutter_sdk/jose/jwk.dart';
+import 'package:polygonid_flutter_sdk/proof/data/dtos/gist_mtproof_entity.dart';
 import 'package:polygonid_flutter_sdk/proof/domain/entities/zkproof_entity.dart';
 
 abstract class PolygonIdSdkIden3comm {
@@ -924,12 +925,17 @@ class Iden3comm implements PolygonIdSdkIden3comm {
     );
   }
 
+  /// Accepts any message as string and generates a JWZ token containing
+  /// this message, proven with [circuitId]. When [gistProof] is given, the
+  /// auth inputs use it instead of reading the GIST from the State contract,
+  /// so no RPC call is made for it.
   Future<String> getAuthToken({
     required String genesisDid,
     required String privateKey,
     required BigInt profileNonce,
     required String iden3message,
     CircuitId circuitId = CircuitId.authV2,
+    GistMTProofEntity? gistProof,
   }) {
     return _getAuthTokenUseCase.execute(
       param: GetAuthTokenParam(
@@ -938,6 +944,7 @@ class Iden3comm implements PolygonIdSdkIden3comm {
         privateKey: privateKey,
         message: iden3message,
         circuitId: circuitId,
+        gistProof: gistProof,
       ),
     );
   }
